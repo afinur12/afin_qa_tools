@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ addon.page_title }} - QA Toolbox{% endblock %}
+{% block content %}
+
+{# A third-party tool (app/addons.py) in a frame that fills the page beside
+   the sidebar, credited as its authors' work. Files opened in it stay in
+   the browser. #}
+{% if installed_version %}
+<div class="addon-page">
+  <div class="addon-head">
+    <h1 class="addon-title">{{ addon.page_title }}</h1>
+    <div class="addon-credit">
+      <a href="{{ addon.homepage }}" target="_blank" rel="noopener">{{ addon.name }} {{ installed_version }}</a>
+      by the ArtCraft Team · {{ addon.license }}
+    </div>
+    <div class="spacer"></div>
+    {% if installed_version != addon.version %}
+    <form method="post" action="/addons/{{ addon.key }}/install" data-busy="Updating…">
+      <input type="hidden" name="file" value="{{ file }}">
+      <button class="btn sm" type="submit">Update to {{ addon.version }}</button>
+    </form>
+    {% endif %}
+    <a class="btn secondary sm" href="{{ src }}" target="_blank" rel="noopener">Open in new tab</a>
+  </div>
+  <iframe class="addon-frame" src="{{ src }}" title="{{ addon.name }}" allow="clipboard-read; clipboard-write"></iframe>
+</div>
+{% else %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ addon.page_title }}</h1>
+    <div class="page-sub">{{ addon.summary }}</div>
+  </div>
+</div>
+
+<div class="card addon-install">
+  <p>
+    {{ addon.page_title }} runs <a href="{{ addon.homepage }}" target="_blank" rel="noopener">{{ addon.name }}</a>,
+    an open-source tool by the ArtCraft Team ({{ addon.license }}). It works entirely in your browser:
+    files you open in it stay on this computer.
+  </p>
+  <p>It isn't installed yet. Installing downloads {{ addon.name }} {{ addon.version }} (about {{ addon.download_mb }} MB) from GitHub, once.</p>
+  <form method="post" action="/addons/{{ addon.key }}/install" data-busy="Installing…">
+    <input type="hidden" name="file" value="{{ file }}">
+    <button class="btn" type="submit">Install {{ addon.name }}</button>
+  </form>
+</div>
+{% endif %}
+
+{% endblock %}

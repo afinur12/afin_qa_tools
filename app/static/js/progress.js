@@ -296,6 +296,29 @@
     }
   });
 
+  // ── a plain form that takes a while (installing an add-on) ─────────────
+  // form[data-busy="Installing…"]: the button spins and the top bar runs
+  // until the next page loads. Checked after every submit handler has run,
+  // so a form held back for confirmation doesn't spin.
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (!form.matches("form[data-busy]")) return;
+    const button = event.submitter || form.querySelector('[type="submit"]');
+    setTimeout(() => {
+      if (event.defaultPrevented) return;
+      busyButton(button, form.dataset.busy);
+      begin();
+    });
+  });
+  // Back from the next page (back/forward cache): the form is idle again.
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    document.querySelectorAll("form[data-busy] .is-busy").forEach((button) => {
+      freeButton(button);
+      end();
+    });
+  });
+
   // ── import dialogs: form[data-progress-upload] ────────────────────────
   // The file goes up in the background with its upload percentage shown in
   // the dialog, then "Importing… 0:04" while the server works. The server

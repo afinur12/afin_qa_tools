@@ -2916,3 +2916,17 @@ a.is-busy { pointer-events: none; opacity: .75; }
 .km-export-progress.is-segments > span.is-done { background: var(--indigo); }
 .km-export-progress.is-segments.is-done > span { background: var(--pass); }
 .km-export-progress.is-segments.is-failed > span:not(.is-done) { background: var(--fail-bg); }
+
+/* Add-ons (PDF Editor, Spreadsheet): the tool's frame fills the page beside
+   the sidebar; the height leaves room for .main's own top and bottom padding
+   so the page itself doesn't scroll. */
+.addon-page { display: flex; flex-direction: column; gap: 12px; height: calc(100vh - 94px); min-height: 520px; }
+.addon-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.addon-title { font-size: 22px; font-weight: 700; }
+.addon-credit { color: var(--ink-3); font-size: 12.5px; }
+.addon-credit a { color: var(--ink-2); font-weight: 600; }
+.addon-frame { flex: 1 1 auto; width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: block; }
+.addon-install { max-width: 680px; }
+.addon-install p { color: var(--ink-2); margin: 0 0 12px; line-height: 1.55; }
+.addon-install form { margin-top: 18px; }
+@media (max-width: 820px) { .addon-page { height: calc(100vh - 70px); } }

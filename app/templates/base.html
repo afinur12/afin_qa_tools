@@ -29,7 +29,7 @@
 </head>
 <body>
 <script>if (document.documentElement.classList.contains('preload-collapsed')) document.body.classList.add('is-collapsed');</script>
-{% from "macros.html" import icon_template, icon_wrench, icon_sliders with context %}
+{% from "macros.html" import icon_template, icon_wrench, icon_sliders, icon_pdf_edit, icon_spreadsheet with context %}
 {% set path = request.url.path %}
 <div class="app">
 
@@ -71,6 +71,14 @@
     <a class="nav-link {% if path.startswith('/utility') %}active{% endif %}" href="/utility" title="Utility Tools">
       {{ icon_wrench() }}
       <span>Tools</span>
+    </a>
+    <a class="nav-link {% if path.startswith('/pdf-editor') %}active{% endif %}" href="/pdf-editor" title="PDF Editor">
+      {{ icon_pdf_edit() }}
+      <span>PDF Editor</span>
+    </a>
+    <a class="nav-link {% if path.startswith('/spreadsheet') %}active{% endif %}" href="/spreadsheet" title="Spreadsheet">
+      {{ icon_spreadsheet() }}
+      <span>Spreadsheet</span>
     </a>
 
     <div class="nav-label">Settings</div>

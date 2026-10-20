@@ -106,6 +106,9 @@
     <div class="km-file-name">{{ name }}</div>
     <div class="km-file-meta">{{ blk.file_size | km_size }}</div>
   </div>
+  {% if blk.content_type == "application/pdf" or name.lower().endswith(".pdf") %}
+  <a class="btn secondary sm" href="/pdf-editor?file=/knowledge/blocks/{{ blk.id }}/download/{{ name | urlencode }}" title="Open in PDF Editor">Open in PDF Editor</a>
+  {% endif %}
   <a class="btn secondary sm" href="/knowledge/blocks/{{ blk.id }}/download" data-download="{{ name }}">Download</a>
 </div>
 {% endmacro %}

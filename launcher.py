@@ -178,17 +178,32 @@ class LauncherApp:
             )
             if r.returncode != 0:
                 raise RuntimeError(r.stderr or "pip install failed")
-            self.root.after(0, self._setup_done, True, "")
+            # PDF Editor and Spreadsheet (app/addons.py). Optional, and each
+            # page can install its tool later, so a failed download only warns.
+            r = subprocess.run(
+                [VENV_PYTHON, "-m", "app.addons", "install"],
+                cwd=BASE_DIR, creationflags=NO_WINDOW, capture_output=True, text=True,
+            )
+            warning = "" if r.returncode == 0 else (r.stdout or r.stderr or "").strip()
+            self.root.after(0, self._setup_done, True, "", warning)
         except Exception as e:
             self.root.after(0, self._setup_done, False, str(e))
 
-    def _setup_done(self, ok, err):
+    def _setup_done(self, ok, err, warning=""):
         self.setup_running = False
         self.setup_btn.config(state="normal")
         if ok:
             self.status_var.set("Setup complete")
             self.status_label.config(foreground="green")
-            messagebox.showinfo("Setup", "Dependencies installed. You can Start the service now.")
+            if warning:
+                messagebox.showwarning(
+                    "Setup",
+                    "Dependencies installed. You can Start the service now.\n\n"
+                    "The PDF Editor and Spreadsheet tools couldn't be downloaded. "
+                    "Their pages have an Install button to try again later.\n\n" + warning[-800:],
+                )
+            else:
+                messagebox.showinfo("Setup", "Dependencies installed. You can Start the service now.")
         else:
             self.status_var.set("Setup failed")
             self.status_label.config(foreground="red")

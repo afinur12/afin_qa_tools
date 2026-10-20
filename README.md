@@ -15,8 +15,10 @@ double-click it. It's a small always-on-top-free window with:
 
 - **Start / Stop** — runs the web app in the background, no terminal needed
 - **Open in browser** — opens http://127.0.0.1:8000 once running
-- **Setup / Install Dependencies** — creates a `.venv` next to the exe and
-  installs `requirements.txt` into it; run this once before the first Start
+- **Setup / Install Dependencies** — creates a `.venv` next to the exe,
+  installs `requirements.txt` into it, and downloads the PDF Editor and
+  Spreadsheet tools (see [Add-ons](#add-ons-pdf-editor-and-spreadsheet));
+  run this once before the first Start
 - **Backup Data (db + images)** — zips `qa_toolbox.db` plus
   `app/uploads/screenshots` and `app/uploads/exports` into `backups/`
 - **Import Backup...** — restores db + uploads from a previously saved
@@ -33,6 +35,7 @@ The exe expects to sit next to `app/`, `requirements.txt`, and
     .venv\Scripts\activate          # Windows
     source .venv/bin/activate       # macOS/Linux
     pip install -r requirements.txt
+    python -m app.addons install    # optional: PDF Editor and Spreadsheet
 
 ## Run
 
@@ -56,6 +59,22 @@ This drops `QA Toolbox Launcher.exe` at the repo root (`--distpath .`) so
 its own directory matches where `app/` and `requirements.txt` live. `build/`
 and the generated `.spec` file are gitignored — safe to delete and
 regenerate any time.
+
+## Add-ons: PDF Editor and Spreadsheet
+
+The **PDF Editor** and **Spreadsheet** sidebar pages host
+[PdfCraft](https://github.com/storytold/pdfcraft) and
+[GridCraft](https://github.com/storytold/gridcraft) by the ArtCraft Team
+(MIT / Apache-2.0). Both are WebAssembly apps that run entirely in the
+browser: files opened in them are never sent to the server.
+
+Their web builds aren't in git. `python -m app.addons install` (run by the
+launcher's Setup) or the Install button on either page downloads the
+version pinned in `app/addons.py` from GitHub, checks its SHA-256 and
+unpacks it into `app/addon_builds/<name>/` (gitignored). To update a tool,
+change its version, URL and checksum in `app/addons.py`; the page then
+offers an Update button. A PDF in Knowledge Management has an **Open in
+PDF Editor** button.
 
 ## Syntax highlighting in the Note Section
 

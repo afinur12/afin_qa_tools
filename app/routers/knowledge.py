@@ -504,7 +504,10 @@ async def upload_to_board(request: Request, board_id: int, file: UploadFile = Fi
     return templates.TemplateResponse(request, "knowledge/_block_fragment.html", {"item": block})
 
 
+# The second URL ends in the file's name (ignored here): the PDF Editor names
+# the document it opens after its URL.
 @router.get("/knowledge/blocks/{block_id}/download")
+@router.get("/knowledge/blocks/{block_id}/download/{name}")
 def download_block_file(request: Request, block_id: int, db: Session = Depends(get_db)):
     block = db.get(KnowledgeBlock, block_id)
     if block is None or not block.file_path:
