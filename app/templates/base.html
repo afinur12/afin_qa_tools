@@ -29,7 +29,7 @@
 </head>
 <body>
 <script>if (document.documentElement.classList.contains('preload-collapsed')) document.body.classList.add('is-collapsed');</script>
-{% from "macros.html" import icon_template, icon_wrench, icon_sliders, icon_pdf_edit, icon_spreadsheet with context %}
+{% from "macros.html" import icon_template, icon_wrench, icon_sliders, icon_pdf_edit, icon_spreadsheet, icon_search with context %}
 {% set path = request.url.path %}
 <div class="app">
 
@@ -46,9 +46,13 @@
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></svg>
       <span>Dashboard</span>
     </a>
-    <a class="nav-link {% if path.startswith('/stories') or path.startswith('/subtasks') or path.startswith('/phases') or path.startswith('/testcases') %}active{% endif %}" href="/stories">
+    <a class="nav-link {% if path.startswith('/stories') or path.startswith('/subtasks') or path.startswith('/phases') or (path.startswith('/testcases') and path != '/testcases') %}active{% endif %}" href="/stories">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="2.2"/><path d="M8 10h8M8 14h5" stroke-linecap="round"/></svg>
       <span>Tasks</span>
+    </a>
+    <a class="nav-link {% if path == '/testcases' %}active{% endif %}" href="/testcases" title="Search all test cases">
+      {{ icon_search() }}
+      <span>Test Cases</span>
     </a>
     <a class="nav-link {% if path.startswith('/bugs') %}active{% endif %}" href="/bugs">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6a4 4 0 0 1 8 0"/><rect x="6" y="7" width="12" height="13" rx="6"/><path d="M3 12h3M18 12h3M4 17.5l2.5-1.5M20 17.5l-2.5-1.5M4 7.5 6.5 9M20 7.5 17.5 9"/></svg>

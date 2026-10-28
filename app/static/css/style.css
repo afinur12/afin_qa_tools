@@ -2930,3 +2930,14 @@ a.is-busy { pointer-events: none; opacity: .75; }
 .addon-install p { color: var(--ink-2); margin: 0 0 12px; line-height: 1.55; }
 .addon-install form { margin-top: 18px; }
 @media (max-width: 820px) { .addon-page { height: calc(100vh - 70px); } }
+
+/* Test Cases page: live search over every test case. */
+.tc-search-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.tc-search-bar .field { margin: 0; }
+.tc-search-bar .tc-search-box { flex: 1 1 320px; min-width: 220px; }
+.tc-search-bar .field:not(.tc-search-box) { width: 170px; }
+.tc-results td:first-child, .tc-results td:nth-child(3), .tc-results td:nth-child(4) { white-space: nowrap; }
+.tc-count { color: var(--ink-3); font-size: 12.5px; margin-left: auto; }
+.tc-results tbody tr { cursor: pointer; }
+.tc-results tbody tr:hover, .tc-results tbody tr:focus-visible { background: var(--surface-sunk); outline: none; }
+.tc-results mark { background: var(--lime, #d7f25c); color: inherit; border-radius: 3px; padding: 0 1px; }

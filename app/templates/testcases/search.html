@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Test Cases - QA Toolbox{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <div class="page-head-title">
+    <h1 class="page-title">Test Cases</h1>
+    <div class="page-sub">Every test case across all stories. Type to search codes, titles, steps, expected results, test data and remarks.</div>
+  </div>
+</div>
+
+<div class="card tc-search-card">
+  <div class="tc-search-bar">
+    <div class="field tc-search-box">
+      <input id="tc-search" type="search" placeholder="Search test cases…" autocomplete="off" autofocus aria-label="Search test cases">
+    </div>
+    <div class="field">
+      <select id="tc-status" aria-label="Status">
+        <option value="">All statuses</option>
+        {% for s in statuses %}<option value="{{ s.value }}">{{ s.label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <select id="tc-tester" aria-label="Tester">
+        <option value="">All testers</option>
+        {% for u in testers %}<option value="{{ u.name }}">{{ u.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <span class="tc-count" id="tc-count" aria-live="polite">{{ total }} test cases</span>
+  </div>
+  <table class="tc-results">
+    <thead><tr><th>Code</th><th>Title</th><th>Story</th><th>Subtask</th><th>Status</th><th>Assignee</th><th>Tester</th><th>Type</th></tr></thead>
+    <tbody id="tc-rows"></tbody>
+  </table>
+  <div class="empty" id="tc-empty" hidden>No test cases match.</div>
+</div>
+
+<script type="application/json" id="tc-data">{{ data_json | safe }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ static_url('js/testcase_search.js') }}"></script>
+{% endblock %}
