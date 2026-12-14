@@ -16,7 +16,7 @@
     {{ icon_search(15) }}
     <input type="text" placeholder="Search stories…" data-table-search>
   </label>
-  <a class="btn act edit" href="#" data-modal-open="import-task" title="Import a task from JSON" aria-label="Import a task from JSON">{{ icon_upload() }}</a>
+  <a class="btn act edit" href="#" data-modal-open="import-task" title="Import a task from JSON or TOON" aria-label="Import a task from JSON or TOON">{{ icon_upload() }}</a>
   <a class="btn act add" href="/stories/new" data-modal-open="new-story" title="New story" aria-label="New story">{{ icon_plus() }}</a>
 </div>
 
@@ -60,8 +60,8 @@
   </div>
 {% endcall %}
 
-{% call modal('import-task', 'Import Task', '/stories/import', hint='Accepts a task JSON file exported from this same page.', enctype='multipart/form-data') %}
-  <div class="field"><label>File</label><input type="file" name="file" accept="application/json" required></div>
+{% call modal('import-task', 'Import Task', '/stories/import', hint='Accepts a task JSON or TOON file exported from this same page.', enctype='multipart/form-data') %}
+  <div class="field"><label>File</label><input type="file" name="file" accept=".json,.toon,application/json,text/plain" required></div>
   <div class="form-actions" style="justify-content:flex-end;">
     <button class="btn secondary" type="button" data-modal-close>Cancel</button>
     <button class="btn" type="submit">Import</button>

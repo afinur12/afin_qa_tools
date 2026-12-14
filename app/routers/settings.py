@@ -21,6 +21,7 @@ from app.database import get_db
 from app.flash import redirect_with_flash
 from app.models import Label, PrebuiltTestCase, Service, Simulate, TestCase, TestPriority, TestType, User, UserType
 from app.routers.docx_export import _json_response
+from app.structured_io import StructuredDataError, loads
 from app.templating import templates
 
 router = APIRouter(prefix="/settings")
@@ -118,17 +119,17 @@ def _import_users(db: Session, users_payload) -> int:
 
 
 @router.get("/export")
-def export_settings(db: Session = Depends(get_db)):
+def export_settings(format: str = "json", db: Session = Depends(get_db)):
     payload = {"kind": "settings", "schema_version": SETTINGS_SCHEMA_VERSION, "settings": _export_settings_data(db)}
-    return _json_response(payload, "qa-toolbox-settings.json")
+    return _json_response(payload, "qa-toolbox-settings.json", format)
 
 
 @router.post("/import")
 async def import_settings(file: UploadFile = File(...), db: Session = Depends(get_db)):
     try:
-        data = json.loads(await file.read())
-    except json.JSONDecodeError:
-        return redirect_with_flash("/settings/services", "That file isn't valid JSON.", category="danger")
+        data = loads(await file.read())
+    except StructuredDataError as exc:
+        return redirect_with_flash("/settings/services", str(exc), category="danger")
     if not isinstance(data, dict) or data.get("kind") != "settings" or not isinstance(data.get("settings"), dict):
         return redirect_with_flash(
             "/settings/services", "That file isn't a QA Toolbox settings export.", category="danger"

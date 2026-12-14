@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 from app import deletion
 from app.database import get_db
 from app.flash import redirect_with_flash
+from app.structured_io import StructuredDataError, loads
 from app.templating import templates
 from app.models import LabelAttachType, Note, NoteAttachType, Phase, PhaseType, PrebuiltTestCase, Screenshot, Subtask, SubtaskType, TaskStatus, TestCase, TestCaseSection, TestCaseStatus, TestCaseStep, TestCaseStepData, generate_internal_key
 from app.labels import get_labels, set_labels
@@ -150,9 +151,9 @@ async def import_subtask(request: Request, phase_id: int, file: UploadFile = Fil
     if phase is None:
         return templates.TemplateResponse(request, "not_found.html", {}, status_code=404)
     try:
-        data = json.loads(await file.read())
-    except json.JSONDecodeError:
-        return redirect_with_flash(f"/stories/{phase.story_id}", "That file isn't valid JSON.", category="danger")
+        data = loads(await file.read())
+    except StructuredDataError as exc:
+        return redirect_with_flash(f"/stories/{phase.story_id}", str(exc), category="danger")
     try:
         subtask = dict_to_subtask(db, phase_id, data)
     except ValueError as exc:

@@ -1119,6 +1119,14 @@ document.addEventListener("click", (event) => {
     input.dataset.generated = "1";
     form.appendChild(input);
   });
+  if (trigger.dataset.format) {
+    const format = document.createElement("input");
+    format.type = "hidden";
+    format.name = "format";
+    format.value = trigger.dataset.format;
+    format.dataset.generated = "1";
+    form.appendChild(format);
+  }
   if (form.requestSubmit) form.requestSubmit();
   else form.submit();
 });

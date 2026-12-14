@@ -43,18 +43,20 @@
     {% endif %}
     <a class="btn act docx" href="/testcases/{{ testcase.id }}/export-docx" data-download="Word document · {{ testcase.display_code }}"
        title="Export .docx" aria-label="Export as Word document">{{ icon_doc() }}</a>
-    <a class="btn act edit" href="#" data-modal-open="export-testcase-json" title="Export as JSON" aria-label="Export as JSON">{{ icon_braces() }}</a>
+    <a class="btn act edit" href="#" data-modal-open="export-testcase-json" title="Export as JSON or TOON" aria-label="Export as JSON or TOON">{{ icon_braces() }}</a>
   </div>
 </div>
 
-{% call modal('export-testcase-json', 'Export Test Case as JSON', '/testcases/' ~ testcase.id ~ '/export-json', method='get', download='JSON · ' ~ testcase.display_code) %}
+{% call modal('export-testcase-json', 'Export Test Case', '/testcases/' ~ testcase.id ~ '/export-json', method='get', download='JSON · ' ~ testcase.display_code) %}
   <label class="choice">
     <input type="checkbox" name="include_screenshots" value="1">
     <span>Include screenshots (embedded, larger file)</span>
   </label>
+  <div class="muted" style="font-size:12px; margin:-4px 0 12px;">For TOON, leave screenshots off: they are embedded as text and add a lot of tokens.</div>
   <div class="form-actions" style="justify-content:flex-end;">
     <button class="btn secondary" type="button" data-modal-close>Cancel</button>
-    <button class="btn" type="submit">Download</button>
+    <button class="btn" type="submit">Download JSON</button>
+    <button class="btn secondary" type="submit" name="format" value="toon" data-download-title="TOON · {{ testcase.display_code }}">Download TOON</button>
   </div>
 {% endcall %}
 

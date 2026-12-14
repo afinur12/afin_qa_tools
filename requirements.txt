@@ -9,3 +9,4 @@ httpx
 requests
 pyoxipng
 nh3
+toon-format

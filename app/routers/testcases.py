@@ -11,6 +11,7 @@ from app import deletion
 from app.database import get_db
 from app.flash import redirect_with_flash
 from app.jira_io import apply_jira_json_to_subtask
+from app.structured_io import StructuredDataError, loads
 from app.templating import templates
 from app.models import (
     DEFAULT_SECTION_KINDS, PrebuiltTestCase, Subtask, TestCase, TestCaseSection, TestCaseStatus, TestCaseStep, User,
@@ -100,9 +101,9 @@ async def import_testcase(request: Request, subtask_id: int, file: UploadFile = 
     if subtask is None:
         return templates.TemplateResponse(request, "not_found.html", {}, status_code=404)
     try:
-        data = json.loads(await file.read())
-    except json.JSONDecodeError:
-        return redirect_with_flash(f"/subtasks/{subtask_id}", "That file isn't valid JSON.", category="danger")
+        data = loads(await file.read())
+    except StructuredDataError as exc:
+        return redirect_with_flash(f"/subtasks/{subtask_id}", str(exc), category="danger")
     try:
         testcase = dict_to_testcase(db, subtask_id, data)
     except ValueError as exc:
@@ -158,9 +159,9 @@ async def import_testcases_preview(request: Request, subtask_id: int, file: Uplo
     if subtask is None:
         return templates.TemplateResponse(request, "not_found.html", {}, status_code=404)
     try:
-        data = json.loads(await file.read())
-    except json.JSONDecodeError:
-        return redirect_with_flash(f"/subtasks/{subtask_id}", "That file isn't valid JSON.", category="danger")
+        data = loads(await file.read())
+    except StructuredDataError as exc:
+        return redirect_with_flash(f"/subtasks/{subtask_id}", str(exc), category="danger")
     # A Jira-shaped file (no "kind", a "test_cases" list) belongs to the Jira
     # Sync import, not this one — hand it over rather than rejecting it, so
     # either upload button takes it.

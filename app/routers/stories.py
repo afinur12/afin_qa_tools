@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app import deletion
 from app.database import get_db
 from app.flash import redirect_with_flash
+from app.structured_io import StructuredDataError, loads
 from app.templating import templates
 from app.models import Label, LabelAttachType, Note, NoteAttachType, Phase, PhaseType, Story, Subtask, TaskStatus, TestCase, TestCaseStatus, User, UserType, generate_internal_key
 from app.labels import clear_labels, get_labels, set_labels
@@ -124,9 +125,9 @@ def create_story(
 @router.post("/stories/import")
 async def import_story(request: Request, file: UploadFile = File(...), db: Session = Depends(get_db)):
     try:
-        data = json.loads(await file.read())
-    except json.JSONDecodeError:
-        return redirect_with_flash("/stories", "That file isn't valid JSON.", category="danger")
+        data = loads(await file.read())
+    except StructuredDataError as exc:
+        return redirect_with_flash("/stories", str(exc), category="danger")
     try:
         story = dict_to_task(db, data)
     except ValueError as exc:

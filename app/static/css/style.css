@@ -2941,3 +2941,6 @@ a.is-busy { pointer-events: none; opacity: .75; }
 .tc-results tbody tr { cursor: pointer; }
 .tc-results tbody tr:hover, .tc-results tbody tr:focus-visible { background: var(--surface-sunk); outline: none; }
 .tc-results mark { background: var(--lime, #d7f25c); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* "TOON" export button beside an icon-only export button. */
+.btn.act.toon { width: auto; padding: 0 9px; font-size: 10.5px; font-weight: 750; letter-spacing: .04em; }

@@ -60,6 +60,7 @@
     <a class="btn act add" href="#" data-modal-open="new-folder-collection-{{ collection.id }}" title="New folder" aria-label="New folder in {{ collection.name }}">{{ icon_folder_plus(11) }}</a>
     <a class="btn act edit" href="#" data-modal-open="rename-collection-{{ collection.id }}" title="Rename" aria-label="Rename {{ collection.name }}">{{ icon_pencil(11) }}</a>
     <a class="btn act export" href="/api-client/collections/{{ collection.id }}/export" data-download="Collection · {{ collection.name }}" title="Export collection" aria-label="Export {{ collection.name }}">{{ icon_download(11) }}</a>
+    <a class="btn act export toon" href="/api-client/collections/{{ collection.id }}/export?format=toon" data-download="Collection (TOON) · {{ collection.name }}" title="Export collection as TOON (fewer tokens)" aria-label="Export {{ collection.name }} as TOON">TOON</a>
     <form class="inline-form" method="post" action="/api-client/collections/{{ collection.id }}/delete" data-confirm="Delete collection &quot;{{ collection.name }}&quot; and everything inside it?">
       <button class="btn act remove" type="submit" title="Delete" aria-label="Delete {{ collection.name }}">{{ icon_trash(11) }}</button>
     </form>
@@ -326,8 +327,8 @@
   </div>
 {% endcall %}
 
-{% call modal('import-collection', 'Import Collection', '/api-client/collections/import', hint='Accepts a collection JSON file exported from this same page, or a Postman collection export.', enctype='multipart/form-data') %}
-  <div class="field"><label>File</label><input type="file" name="file" accept="application/json" required></div>
+{% call modal('import-collection', 'Import Collection', '/api-client/collections/import', hint='Accepts a collection JSON or TOON file exported from this same page, or a Postman collection export.', enctype='multipart/form-data') %}
+  <div class="field"><label>File</label><input type="file" name="file" accept=".json,.toon,application/json,text/plain" required></div>
   <div class="form-actions" style="justify-content: flex-end;">
     <button class="btn secondary" type="button" data-modal-close>Cancel</button>
     <button class="btn" type="submit">Import</button>

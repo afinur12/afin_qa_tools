@@ -30,6 +30,7 @@ from app.models import (
     ApiCollection, ApiFolder, ApiHistory, ApiRequest, ApiVariable,
     ApiVariableKind, ApiVariableScope,
 )
+from app.structured_io import StructuredDataError, loads, structured_response
 from app.templating import templates
 from app.variables import header_looks_sensitive, load_variables, resolve_text
 
@@ -581,7 +582,7 @@ def _folder_to_postman_item(folder: ApiFolder, children_by_parent: dict, request
 
 
 @router.get("/collections/{collection_id}/export")
-def export_collection(collection_id: int, db: Session = Depends(get_db)):
+def export_collection(collection_id: int, format: str = "json", db: Session = Depends(get_db)):
     collection = db.get(ApiCollection, collection_id)
     if collection is None:
         return Response(status_code=404)
@@ -607,9 +608,9 @@ def export_collection(collection_id: int, db: Session = Depends(get_db)):
         ],
     }
     filename = "".join(c if c.isalnum() or c in "-_ " else "_" for c in collection.name).strip() or "collection"
-    return Response(
-        json.dumps(data, indent=2), media_type="application/json",
-        headers={"Content-Disposition": f'attachment; filename="{filename}.postman_collection.json"'},
+    return structured_response(
+        data, f"{filename}.postman_collection.json", format,
+        lambda name: f'attachment; filename="{name}"',
     )
 
 
@@ -669,9 +670,9 @@ def _import_postman_items(db: Session, collection_id: int, items: list, folder_i
 async def import_collection(request: Request, file: UploadFile = File(...), db: Session = Depends(get_db)):
     raw = await file.read()
     try:
-        data = json.loads(raw)
-    except json.JSONDecodeError:
-        return redirect_with_flash("/api-client", "That file isn't valid JSON.", category="danger")
+        data = loads(raw)
+    except StructuredDataError as exc:
+        return redirect_with_flash("/api-client", str(exc), category="danger")
 
     if "item" in data and "info" in data:
         # A Postman collection export (v2.0/v2.1) — a different shape

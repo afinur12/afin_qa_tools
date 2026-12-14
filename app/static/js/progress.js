@@ -276,7 +276,7 @@
     if (form.matches("form[data-download]")) {
       event.preventDefault();
       const button = event.submitter || form.querySelector('[type="submit"]');
-      const data = new FormData(form);
+      const data = new FormData(form, event.submitter || undefined);
       const method = (form.getAttribute("method") || "GET").toUpperCase();
       let url = form.action;
       if (method === "GET") {
@@ -287,7 +287,7 @@
       // A dialog that only chose options closes; the tray takes over.
       const dialog = form.closest("[data-modal]");
       if (dialog && typeof closeModal === "function") closeModal(dialog);
-      download({ url, method, body: method === "GET" ? null : data, title: downloadTitle(form), button: dialog ? null : button });
+      download({ url, method, body: method === "GET" ? null : data, title: (event.submitter && event.submitter.dataset.downloadTitle) || downloadTitle(form), button: dialog ? null : button });
       return;
     }
     if (form.matches("form[data-progress-upload]")) {

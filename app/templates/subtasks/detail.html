@@ -34,7 +34,7 @@
         data-confirm="Delete this subtask, and all of its test cases and bugs?">
     <button class="btn act remove" type="submit" title="Delete subtask" aria-label="Delete subtask">{{ icon_trash() }}</button>
   </form>
-  <a class="btn act edit" href="#" data-modal-open="export-subtask-json" title="Export as JSON" aria-label="Export as JSON">{{ icon_braces() }}</a>
+  <a class="btn act edit" href="#" data-modal-open="export-subtask-json" title="Export as JSON or TOON" aria-label="Export as JSON or TOON">{{ icon_braces() }}</a>
   {% if subtask.testcases %}
   {% if ns.has_images %}
   <a class="btn act export" href="/subtasks/{{ subtask.id }}/export-images" data-download="Images · {{ subtask.display_code }}"
@@ -55,13 +55,14 @@
       Download this subtask's test cases as a Jira-ready JSON file for CodeBuddy.
     </div>
     <a class="btn secondary" href="/subtasks/{{ subtask.id }}/export-jira-json" data-download="Jira JSON · {{ subtask.display_code }}">Download JSON</a>
+    <a class="btn secondary" href="/subtasks/{{ subtask.id }}/export-jira-json?format=toon" data-download="Jira TOON · {{ subtask.display_code }}">Download TOON</a>
   </div>
   <div class="field" style="margin-top:20px;">
     <label>Import</label>
     <div class="muted" style="font-size:12.5px; margin-bottom:8px;">
-      Upload a Jira-sourced (or previously exported) JSON file to create or update this subtask's test cases.
+      Upload a Jira-sourced (or previously exported) JSON or TOON file to create or update this subtask's test cases.
     </div>
-    <input type="file" name="file" accept="application/json" required>
+    <input type="file" name="file" accept=".json,.toon,application/json,text/plain" required>
   </div>
   <div class="form-actions" style="justify-content:flex-end;">
     <button class="btn secondary" type="button" data-modal-close>Cancel</button>
@@ -69,14 +70,16 @@
   </div>
 {% endcall %}
 
-{% call modal('export-subtask-json', 'Export Subtask as JSON', '/subtasks/' ~ subtask.id ~ '/export-json', method='get', download='JSON · ' ~ subtask.display_code) %}
+{% call modal('export-subtask-json', 'Export Subtask', '/subtasks/' ~ subtask.id ~ '/export-json', method='get', download='JSON · ' ~ subtask.display_code) %}
   <label class="choice">
     <input type="checkbox" name="include_screenshots" value="1">
     <span>Include screenshots (embedded, larger file)</span>
   </label>
+  <div class="muted" style="font-size:12px; margin:-4px 0 12px;">For TOON, leave screenshots off: they are embedded as text and add a lot of tokens.</div>
   <div class="form-actions" style="justify-content:flex-end;">
     <button class="btn secondary" type="button" data-modal-close>Cancel</button>
-    <button class="btn" type="submit">Download</button>
+    <button class="btn" type="submit">Download JSON</button>
+    <button class="btn secondary" type="submit" name="format" value="toon" data-download-title="TOON · {{ subtask.display_code }}">Download TOON</button>
   </div>
 {% endcall %}
 
@@ -181,7 +184,7 @@
     {# Shown by app.js only while at least one row checkbox is ticked. #}
     <div class="selection-actions" data-selection-actions="testcase_ids" hidden>
       <span class="selection-count" data-selection-count>0 selected</span>
-      <form id="export-selected-form" method="post" action="/subtasks/{{ subtask.id }}/testcases/export-selected" data-download="Selected test cases (JSON) · {{ subtask.display_code }}"
+      <form id="export-selected-form" method="post" action="/subtasks/{{ subtask.id }}/testcases/export-selected" data-download="Selected test cases · {{ subtask.display_code }}"
             style="display:inline-flex; align-items:center; gap:8px;">
         <label class="choice" style="margin:0;">
           <input type="checkbox" name="include_screenshots" value="1">
@@ -189,6 +192,8 @@
         </label>
         <button class="btn act export" type="button" data-submit-selected="export-selected-form" data-selection-name="testcase_ids"
                 title="Export selected test cases as JSON" aria-label="Export selected test cases as JSON">{{ icon_braces() }}</button>
+        <button class="btn act export toon" type="button" data-submit-selected="export-selected-form" data-selection-name="testcase_ids" data-format="toon"
+                title="Export selected test cases as TOON (fewer tokens)" aria-label="Export selected test cases as TOON">TOON</button>
       </form>
       <form id="delete-selected-form" class="inline-form" method="post" action="/subtasks/{{ subtask.id }}/testcases/delete-selected"
             data-confirm="Delete the selected test cases, along with their steps and screenshots? This can't be undone."
@@ -262,11 +267,11 @@
     <a class="btn act add" href="/subtasks/{{ subtask.id }}/testcases/new" data-modal-open="new-testcase"
        title="New test case" aria-label="New test case">{{ icon_plus() }}</a>
     <a class="btn act edit" href="#" data-modal-open="import-testcase"
-       title="Import test cases from JSON" aria-label="Import test cases from JSON">{{ icon_upload() }}</a>
+       title="Import test cases from JSON or TOON" aria-label="Import test cases from JSON or TOON">{{ icon_upload() }}</a>
   </div>
 
   {% call modal('import-testcase', 'Import Test Cases', '/subtasks/' ~ subtask.id ~ '/testcases/import-preview', hint='Accepts a single test case, a selected-testcases, or a whole-subtask JSON export — you\'ll pick which ones to keep on the next page.', enctype='multipart/form-data') %}
-    <div class="field"><label>File</label><input type="file" name="file" accept="application/json" required></div>
+    <div class="field"><label>File</label><input type="file" name="file" accept=".json,.toon,application/json,text/plain" required></div>
     <div class="form-actions" style="justify-content:flex-end;">
       <button class="btn secondary" type="button" data-modal-close>Cancel</button>
       <button class="btn" type="submit">Import</button>

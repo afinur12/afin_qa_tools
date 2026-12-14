@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.flash import redirect_with_flash
+from app.structured_io import structured_response
 from app.templating import templates
 from app.docx.builder import SECTION_FILE_LABELS, build_docx
 from app.models import Story, Subtask, TestCase
@@ -224,20 +225,19 @@ def export_story_images(request: Request, story_id: int, db: Session = Depends(g
 # ── JSON export (see app/testcase_io.py for the shared schema + the import
 #    side of this, which lives next to each level's create_* route instead)
 
-def _json_response(data: dict, filename: str) -> Response:
-    return Response(
-        json.dumps(data, indent=2), media_type="application/json",
-        headers={"Content-Disposition": _content_disposition(filename)},
-    )
+def _json_response(data: dict, filename: str, format: str = "json") -> Response:
+    """The export as JSON, or as TOON (fewer tokens) when `format` is "toon";
+    `filename` is given with its .json ending."""
+    return structured_response(data, filename, format, _content_disposition)
 
 
 @router.get("/testcases/{testcase_id}/export-json")
-def export_testcase_json(request: Request, testcase_id: int, include_screenshots: bool = False, db: Session = Depends(get_db)):
+def export_testcase_json(request: Request, testcase_id: int, include_screenshots: bool = False, format: str = "json", db: Session = Depends(get_db)):
     testcase = db.get(TestCase, testcase_id)
     if testcase is None:
         return templates.TemplateResponse(request, "not_found.html", {}, status_code=404)
     data = testcase_to_dict(testcase, include_screenshots=include_screenshots)
-    return _json_response(data, f"{_testcase_basename(testcase)}.json")
+    return _json_response(data, f"{_testcase_basename(testcase)}.json", format)
 
 
 @router.post("/subtasks/{subtask_id}/testcases/export-selected")
@@ -246,6 +246,7 @@ def export_selected_testcases_json(
     subtask_id: int,
     testcase_ids: list[int] = Form(...),
     include_screenshots: bool = Form(False),
+    format: str = Form("json"),
     db: Session = Depends(get_db),
 ):
     subtask = db.get(Subtask, subtask_id)
@@ -257,22 +258,22 @@ def export_selected_testcases_json(
         return redirect_with_flash(f"/subtasks/{subtask_id}", "No test cases selected.", category="danger")
     data = testcases_to_dict(testcases, include_screenshots=include_screenshots)
     filename = f"{_safe_filename(subtask.display_code)} - selected.json"
-    return _json_response(data, filename)
+    return _json_response(data, filename, format)
 
 
 @router.get("/subtasks/{subtask_id}/export-json")
-def export_subtask_json(request: Request, subtask_id: int, include_screenshots: bool = False, db: Session = Depends(get_db)):
+def export_subtask_json(request: Request, subtask_id: int, include_screenshots: bool = False, format: str = "json", db: Session = Depends(get_db)):
     subtask = db.get(Subtask, subtask_id)
     if subtask is None:
         return templates.TemplateResponse(request, "not_found.html", {}, status_code=404)
     data = subtask_to_dict(subtask, include_screenshots=include_screenshots)
-    return _json_response(data, f"{_safe_filename(subtask.display_code)}.json")
+    return _json_response(data, f"{_safe_filename(subtask.display_code)}.json", format)
 
 
 @router.get("/stories/{story_id}/export-json")
-def export_story_json(request: Request, story_id: int, include_screenshots: bool = False, db: Session = Depends(get_db)):
+def export_story_json(request: Request, story_id: int, include_screenshots: bool = False, format: str = "json", db: Session = Depends(get_db)):
     story = db.get(Story, story_id)
     if story is None:
         return templates.TemplateResponse(request, "not_found.html", {}, status_code=404)
     data = task_to_dict(story, include_screenshots=include_screenshots)
-    return _json_response(data, f"{_safe_filename(story.display_code)}.json")
+    return _json_response(data, f"{_safe_filename(story.display_code)}.json", format)

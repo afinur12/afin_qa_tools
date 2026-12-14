@@ -60,6 +60,16 @@ its own directory matches where `app/` and `requirements.txt` live. `build/`
 and the generated `.spec` file are gitignored — safe to delete and
 regenerate any time.
 
+## Exporting and importing JSON or TOON
+
+Every export (test case, selected test cases, subtask, task, Jira, Settings,
+API collection) can be downloaded as JSON or as
+[TOON](https://github.com/toon-format/toon), which holds the same data in
+fewer tokens: use it for files you feed to an LLM. Each export has its own
+**TOON** button. Every import accepts either format, whatever the file is
+called. Leave screenshots out of TOON exports: they are embedded as text and
+add a lot of tokens.
+
 ## Add-ons: PDF Editor and Spreadsheet
 
 The **PDF Editor** and **Spreadsheet** sidebar pages host

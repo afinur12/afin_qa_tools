@@ -16,22 +16,20 @@ from app.flash import redirect_with_flash
 from app.jira_io import apply_jira_json_to_subtask, subtask_to_jira_json
 from app.models import Subtask
 from app.routers.docx_export import _content_disposition, _safe_filename
+from app.structured_io import StructuredDataError, loads, structured_response
 from app.templating import templates
 
 router = APIRouter()
 
 
 @router.get("/subtasks/{subtask_id}/export-jira-json")
-def export_jira_json(request: Request, subtask_id: int, db: Session = Depends(get_db)):
+def export_jira_json(request: Request, subtask_id: int, format: str = "json", db: Session = Depends(get_db)):
     subtask = db.get(Subtask, subtask_id)
     if subtask is None:
         return templates.TemplateResponse(request, "not_found.html", {}, status_code=404)
     data = subtask_to_jira_json(subtask, db)
     filename = f"{_safe_filename(subtask.display_code)} - jira export.json"
-    return Response(
-        json.dumps(data, indent=2), media_type="application/json",
-        headers={"Content-Disposition": _content_disposition(filename)},
-    )
+    return structured_response(data, filename, format, _content_disposition)
 
 
 @router.post("/subtasks/{subtask_id}/import-jira-json")
@@ -40,9 +38,9 @@ async def import_jira_json(request: Request, subtask_id: int, file: UploadFile =
     if subtask is None:
         return templates.TemplateResponse(request, "not_found.html", {}, status_code=404)
     try:
-        data = json.loads(await file.read())
-    except json.JSONDecodeError:
-        return redirect_with_flash(f"/subtasks/{subtask_id}", "That file isn't valid JSON.", category="danger")
+        data = loads(await file.read())
+    except StructuredDataError as exc:
+        return redirect_with_flash(f"/subtasks/{subtask_id}", str(exc), category="danger")
     try:
         apply_jira_json_to_subtask(db, subtask, data)
     except ValueError as exc:
