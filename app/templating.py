@@ -60,3 +60,7 @@ def local_time(value: datetime | None, fmt: str = "%d %b %Y, %H:%M") -> str:
 
 
 templates.env.filters["local_time"] = local_time
+
+from app.step_checks import step_checks  # noqa: E402
+
+templates.env.globals["step_checks"] = step_checks

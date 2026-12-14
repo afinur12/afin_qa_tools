@@ -269,6 +269,15 @@
     <button type="button" class="btn secondary sm" data-collapse-all>Collapse All</button>
   </div>
 
+{% macro step_checks_badges(step) %}
+{#- Icon chips for step name / expected result / test data / screenshot; static/js/step_checks.js keeps them current. -#}
+{% set icons = {"name": "<path d=\"M4 7V5h16v2M12 5v14M9 19h6\"/>", "expected": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l3 3 5-6\"/>", "data": "<ellipse cx=\"12\" cy=\"6\" rx=\"7\" ry=\"3\"/><path d=\"M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6\"/>", "shot": "<path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>"} %}
+<span class="step-checks" data-step-checks role="group" aria-label="Step completeness">
+  {%- for c in step_checks(step) %}
+  <span class="step-check is-{{ c.kind }}{{ ' is-ok' if c.ok else (' is-na' if c.na else ' is-missing') }}" data-check="{{ c.kind }}" title="{{ c.tip }}" aria-label="{{ c.tip }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ icons[c.kind] | safe }}</svg></span>
+  {%- endfor %}
+</span>
+{% endmacro %}
 {% macro step_block(step) %}
 <div class="step is-collapsed" data-step-id="{{ step.id }}">
   {# Its own <form> (can't nest inside the autosave form below) — the
@@ -285,6 +294,7 @@
       </span>
       <span class="step-no" data-step-index>{{ step.step_no }}</span>
       <input name="step_text" value="{{ step.step_text }}" placeholder="Describe the step">
+      {{ step_checks_badges(step) }}
       <span class="save-state" data-save-state></span>
       <span class="save-state" data-reorder-state></span>
       <button class="btn act remove" type="submit" form="step-delete-{{ step.id }}" title="Delete step" aria-label="Delete step {{ step.step_no }}">{{ icon_trash(14) }}</button>
@@ -490,6 +500,7 @@
 
 {% block scripts %}
 <script src="{{ static_url('js/paste_screenshot.js') }}"></script>
+<script src="{{ static_url('js/step_checks.js') }}"></script>
 <script src="{{ static_url('js/vendor/sql-formatter/sql-formatter.min.js') }}"></script>
 <script src="{{ static_url('js/testcases_step_data.js') }}"></script>
 <script src="{{ static_url('js/testcases_copy_steps.js') }}"></script>

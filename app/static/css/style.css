@@ -2944,3 +2944,26 @@ a.is-busy { pointer-events: none; opacity: .75; }
 
 /* "TOON" export button beside an icon-only export button. */
 .btn.act.toon { width: auto; padding: 0 9px; font-size: 10.5px; font-weight: 750; letter-spacing: .04em; }
+
+/* Step completeness chips: colour = which check, style = state
+   (tinted = present, dashed amber = missing, hidden = not required). */
+:root {
+  --check-violet: #8e4ec6; --check-violet-bg: #f1e8fa;
+  --check-teal: #0f8ca3;   --check-teal-bg: #def2f6;
+}
+:root[data-theme="dark"] {
+  --check-violet: #c39bf0; --check-violet-bg: #2e2140;
+  --check-teal: #5fd0e3;   --check-teal-bg: #12323a;
+}
+.step-checks { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+.step-check {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 7px; border: 1px solid transparent;
+}
+.step-check.is-name.is-ok     { color: var(--indigo);       background: var(--indigo-soft); }
+.step-check.is-expected.is-ok { color: var(--pass);         background: var(--pass-bg); }
+.step-check.is-data.is-ok     { color: var(--check-violet); background: var(--check-violet-bg); }
+.step-check.is-shot.is-ok     { color: var(--check-teal);   background: var(--check-teal-bg); }
+.step-check.is-missing { color: var(--warn); background: var(--warn-bg); border: 1px dashed var(--warn); }
+.step-check.is-na { visibility: hidden; }
+:root[data-theme="dark"] .step-check.is-name.is-ok { background: #25244f; color: #a9a7ff; }
