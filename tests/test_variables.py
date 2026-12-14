@@ -68,6 +68,16 @@ def test_run_script_can_call_an_api_with_requests(api_url):
     assert run_script(script) == "Bearer abc123"
 
 
+def test_run_snippet_can_call_an_api_with_urllib(api_url):
+    code = (
+        "import json\nimport urllib.request\n"
+        f"req = urllib.request.Request('{api_url}/t', headers={{'accept': 'application/json'}})\n"
+        "with urllib.request.urlopen(req, timeout=5) as response:\n"
+        "    print(json.loads(response.read().decode('utf-8'))['token'])\n"
+    )
+    assert run_snippet(code) == {"stdout": "abc123\n", "error": None}
+
+
 def test_run_script_can_call_an_api_with_httpx(api_url):
     assert run_script(f"import httpx\nreturn httpx.get('{api_url}/x', timeout=5).json()['path']") == "/x"
 

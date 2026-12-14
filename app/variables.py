@@ -10,8 +10,8 @@ blocks forever on a runaway script, though (Windows has no SIGALRM, so
 there's no way to hard-kill a Python thread) an abandoned script keeps
 running until it finishes on its own.
 
-Scripts may `import` only the modules in ALLOWED_MODULES: `requests` and
-`httpx` so a script can call an API (e.g. fetch a token), plus harmless
+Scripts may `import` only the modules in ALLOWED_MODULES: `requests`,
+`httpx` and `urllib.request` so a script can call an API (e.g. fetch a token), plus harmless
 standard-library helpers. Anything that reaches the file system or runs
 commands (os, subprocess, socket, sys, ...) is refused. This is a guard
 against mistakes, not a hardened sandbox: only run scripts you trust.
@@ -51,7 +51,7 @@ _SAFE_BUILTIN_NAMES = (
 ALLOWED_MODULES = (
     "requests", "httpx",
     "json", "re", "math", "datetime", "time", "uuid", "random", "base64", "hashlib", "hmac", "secrets",
-    "string", "urllib.parse", "collections", "itertools", "statistics", "decimal", "csv", "textwrap",
+    "string", "urllib.parse", "urllib.request", "urllib.error", "collections", "itertools", "statistics", "decimal", "csv", "textwrap",
 )
 
 
