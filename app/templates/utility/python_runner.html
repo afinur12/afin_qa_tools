@@ -18,9 +18,11 @@
 <div class="card">
   <div class="hint" style="margin-bottom:14px;">
     The only utility tool that isn't purely client-side: this runs on this app's own backend, under the same
-    restricted Python sandbox as a {{ '{{variable}}' }} Script field &mdash; a curated set of safe builtins/modules
-    only (no file, network, or subprocess access) and a 1-second soft timeout. This is not a hardened security
-    sandbox; only run scripts you trust.
+    restricted Python sandbox as a {{ '{{variable}}' }} Script field &mdash; a curated set of safe builtins, and
+    <code>import</code> limited to <code>requests</code> and <code>httpx</code> (so a script can call an API) plus
+    harmless helpers such as <code>json</code>, <code>re</code>, <code>math</code>, <code>datetime</code>,
+    <code>hashlib</code> and <code>urllib.parse</code>. No file or subprocess access, and a 15-second soft timeout.
+    This is not a hardened security sandbox; only run scripts you trust.
   </div>
 
   <div class="tool-toolbar">

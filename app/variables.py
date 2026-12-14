@@ -9,6 +9,12 @@ under a soft timeout via a background thread — the request handler never
 blocks forever on a runaway script, though (Windows has no SIGALRM, so
 there's no way to hard-kill a Python thread) an abandoned script keeps
 running until it finishes on its own.
+
+Scripts may `import` only the modules in ALLOWED_MODULES: `requests` and
+`httpx` so a script can call an API (e.g. fetch a token), plus harmless
+standard-library helpers. Anything that reaches the file system or runs
+commands (os, subprocess, socket, sys, ...) is refused. This is a guard
+against mistakes, not a hardened sandbox: only run scripts you trust.
 """
 
 import base64
@@ -29,19 +35,40 @@ from app.models import ApiVariable, ApiVariableKind, ApiVariableScope
 
 VAR_PATTERN = re.compile(r"\{\{\s*([a-zA-Z_][a-zA-Z0-9_-]*)\s*\}\}")
 
-SCRIPT_TIMEOUT_SECONDS = 1.0
+# Long enough for an API call (a token fetch) to finish; a hung call is still cut off.
+SCRIPT_TIMEOUT_SECONDS = 15.0
 
 _SAFE_BUILTIN_NAMES = (
     "str", "int", "float", "bool", "len", "range", "list", "dict", "tuple", "set",
     "abs", "min", "max", "sum", "round", "sorted", "enumerate", "zip", "map", "filter",
-    "True", "False", "None", "ValueError", "TypeError", "print",
+    "isinstance", "any", "all", "reversed", "repr", "bytes",
+    "True", "False", "None", "print",
+    "Exception", "ValueError", "TypeError", "KeyError", "IndexError", "AttributeError",
+    "RuntimeError", "ImportError",
 )
+
+# A module is importable if it is listed here or is a submodule of a listed one.
+ALLOWED_MODULES = (
+    "requests", "httpx",
+    "json", "re", "math", "datetime", "time", "uuid", "random", "base64", "hashlib", "hmac", "secrets",
+    "string", "urllib.parse", "collections", "itertools", "statistics", "decimal", "csv", "textwrap",
+)
+
+
+def _guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+    import builtins
+
+    allowed = level == 0 and any(name == m or name.startswith(m + ".") for m in ALLOWED_MODULES)
+    if not allowed:
+        raise ImportError(f"Module '{name}' is not allowed in scripts")
+    return builtins.__import__(name, globals, locals, fromlist, level)
 
 
 def _safe_namespace() -> dict:
     import builtins
 
     safe_builtins = {name: getattr(builtins, name) for name in _SAFE_BUILTIN_NAMES if hasattr(builtins, name)}
+    safe_builtins["__import__"] = _guarded_import
     return {
         "__builtins__": safe_builtins,
         "uuid": uuid,
