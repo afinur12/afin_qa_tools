@@ -1,5 +1,7 @@
 import json
 
+import httpx
+
 import app.routers.api_client as api_client_module
 from app.models import ApiCollection, ApiFolder, ApiRequest
 from app.routers.api_client import _body_for_wire, _strip_json_line_comments
@@ -231,6 +233,51 @@ def test_send_disables_tls_verification(client, monkeypatch):
     )
     assert response.status_code == 200
     assert captured_kwargs.get("verify") is False
+
+
+def test_failed_request_error_names_the_reason_and_the_host():
+    describe = api_client_module._describe_send_error
+    url = "https://idexpro-dev.xl.co.id/api/x?key=1"
+
+    # An empty message: say what that kind of failure usually means.
+    connect = describe(httpx.ConnectError(""), url)
+    assert connect.startswith("ConnectError: ") and "idexpro-dev.xl.co.id" in connect
+    assert "VPN" in connect
+    dropped = describe(httpx.ReadError(""), url)
+    assert "closed the connection" in dropped and "idexpro-dev.xl.co.id" in dropped
+    assert "30" in describe(httpx.ReadTimeout(""), url)
+
+    # A message that is there stays, and the reason hiding in the cause is found.
+    try:
+        try:
+            raise OSError("[Errno 11001] getaddrinfo failed")
+        except OSError as inner:
+            raise httpx.ConnectError("") from inner
+    except httpx.ConnectError as caught:
+        assert "getaddrinfo failed" in describe(caught, url)
+    assert "boom" in describe(httpx.ConnectError("boom"), url)
+
+
+def test_send_saves_a_readable_error_when_the_host_cannot_be_reached(client, monkeypatch):
+    class FakeAsyncClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc_info):
+            return False
+
+        async def request(self, *args, **kwargs):
+            raise httpx.ConnectError("")
+
+    monkeypatch.setattr(api_client_module.httpx, "AsyncClient", FakeAsyncClient)
+    body = client.post(
+        "/api-client/send",
+        json={"method": "GET", "url": "https://sit.example.com/x", "headers": [], "body": "", "collection_id": None},
+    ).json()
+    assert "sit.example.com" in body["error"] and "VPN" in body["error"]
 
 
 def test_send_does_not_follow_redirects(client, monkeypatch):

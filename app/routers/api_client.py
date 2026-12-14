@@ -12,7 +12,7 @@ import uuid
 from collections import defaultdict
 from xml.dom import minidom
 from xml.parsers.expat import ExpatError
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import httpx
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
@@ -36,6 +36,7 @@ from app.variables import header_looks_sensitive, load_variables, resolve_text
 router = APIRouter(prefix="/api-client")
 
 MAX_HISTORY_ROWS = 500
+SEND_TIMEOUT_SECONDS = 30.0
 
 
 def _headers_to_json(headers: list[list[str]]) -> str:
@@ -439,7 +440,7 @@ async def send_request(request: Request, db: Session = Depends(get_db)):
         # the opposite of what testing an endpoint that's SUPPOSED to
         # redirect (e.g. an OAuth /authorize call, where the Location
         # header's value is the entire point of the test) needs to see.
-        async with httpx.AsyncClient(timeout=30.0, follow_redirects=False, verify=False) as client:
+        async with httpx.AsyncClient(timeout=SEND_TIMEOUT_SECONDS, follow_redirects=False, verify=False) as client:
             resp = await client.request(
                 resolved["method"], resolved["url"],
                 headers={k: v for k, v in wire["headers"]},
@@ -463,11 +464,38 @@ async def send_request(request: Request, db: Session = Depends(get_db)):
             "unresolved": resolved["errors"], "sensitive_values": resolved["sensitive_values"],
         })
     except httpx.HTTPError as exc:
-        history.error = f"{type(exc).__name__}: {exc}"
+        history.error = _describe_send_error(exc, resolved["url"])
         db.add(history)
         _prune_history(db)
         db.commit()
         return JSONResponse({"error": history.error, "unresolved": resolved["errors"]}, status_code=200)
+
+
+def _describe_send_error(exc: Exception, url: str) -> str:
+    """Why a send failed, in words. httpx often gives an empty message (a
+    dropped connection, a refused one), so look for the reason further down
+    the cause chain, and failing that say what that kind of failure usually
+    means, naming the host."""
+    host = urlsplit(url).netloc or url
+    reason = ""
+    error = exc
+    seen = set()
+    while error is not None and id(error) not in seen and not reason:
+        seen.add(id(error))
+        reason = str(error).strip()
+        error = error.__cause__ or error.__context__
+    if reason:
+        return f"{type(exc).__name__}: {reason} ({host})"
+    if isinstance(exc, httpx.ConnectError):
+        hint = f"couldn't connect to {host}. Check that the VPN is connected and the host name and port are right."
+    elif isinstance(exc, httpx.TimeoutException):
+        hint = f"no answer from {host} within {int(SEND_TIMEOUT_SECONDS)} seconds."
+    elif isinstance(exc, (httpx.ReadError, httpx.RemoteProtocolError, httpx.WriteError)):
+        hint = (f"{host} closed the connection without a response. Check http vs https, that the VPN or "
+                "proxy isn't dropping the call, and that the server is up.")
+    else:
+        hint = f"the request to {host} failed."
+    return f"{type(exc).__name__}: {hint}"
 
 
 def _prune_history(db: Session) -> None:
