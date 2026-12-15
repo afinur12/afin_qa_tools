@@ -352,7 +352,7 @@
 </div>
 {% endmacro %}
 
-{% call modal('copy-steps', 'Copy Steps To', '/testcases/' ~ testcase.id ~ '/steps/copy-to', wide=True,
+{% call modal('copy-steps', 'Copy Steps To', '/testcases/' ~ testcase.id ~ '/steps/copy-to', wide=True, busy='Copying…',
              hint='Copies the ticked steps with their Test Data and screenshots, appended after the steps already there. The steps here stay as they are.') %}
   <div data-copy-steps-form>
     <div class="field">

@@ -80,3 +80,14 @@ def test_js_matches_python(text, expected, data, shots):
     kinds = {"name": "name", "expected": "expected", "data": "data", "shot": "shot"}
     for k in kinds:
         assert (js[k]["ok"], js[k]["na"]) == (py[k]["ok"], py[k]["na"]), k
+
+
+def test_copy_steps_dialog_is_marked_busy(client):
+    testcase_id = _create_testcase(client, "SC-2")
+    html = client.get(f"/testcases/{testcase_id}/execute").text
+    assert re.search(r'action="/testcases/\d+/steps/copy-to"[^>]*data-busy="Copying…"', html)
+
+
+def test_import_confirm_form_is_marked_busy():
+    template = (Path(__file__).resolve().parent.parent / "app/templates/testcases/import_preview.html").read_text(encoding="utf-8")
+    assert re.search(r'import-confirm"\s+data-busy="Importing…"', template)
