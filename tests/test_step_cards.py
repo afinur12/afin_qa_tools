@@ -32,3 +32,10 @@ def test_every_step_carries_a_glance_block(client):
 def test_view_choice_is_remembered_in_local_storage():
     src = (JS / "step_view.js").read_text(encoding="utf-8")
     assert 'localStorage.getItem(KEY) === "cards"' in src and "setItem(KEY" in src
+
+
+def test_card_glance_cannot_be_pushed_wider_than_its_card():
+    css = (Path(__file__).resolve().parent.parent / "app/static/css/style.css").read_text(encoding="utf-8")
+    assert ".step-glance { display: none; min-width: 0; max-width: 100%; }" in css
+    assert re.search(r"\.step-glance-shots img \{[^}]*width: 0;[^}]*max-width: 100%", css)
+    assert re.search(r"\.is-cards > \.step\.is-collapsed \{ overflow: hidden; \}", css)
