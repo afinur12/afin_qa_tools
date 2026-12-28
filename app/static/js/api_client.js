@@ -1696,6 +1696,18 @@
     }
   });
 
+  // Ctrl+Enter (Cmd+Enter on a Mac) sends the active request tab from anywhere
+  // on the page, including while typing in the URL, headers or body. Ignored
+  // while a dialog is open, on key repeat, and while a send is in flight
+  // (the button is disabled then).
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    if (event.repeat || !sendBtn || sendBtn.disabled) return;
+    if (document.querySelector("[data-modal]:not([hidden])")) return;
+    event.preventDefault();
+    sendBtn.click();
+  });
+
   // ── View as cURL ──────────────────────────────────────────────────────────
   // build_curl (app/curl_tools.py) returns one long single-line command —
   // good for round-tripping through parse_curl, bad for reading. Break it

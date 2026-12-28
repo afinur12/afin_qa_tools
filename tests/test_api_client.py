@@ -444,3 +444,10 @@ def test_beautify_response_still_pretty_prints_json():
     from app.routers.api_client import _beautify_response
 
     assert _beautify_response('{"a":1}', "application/json") == '{\n  "a": 1\n}'
+
+
+def test_ctrl_enter_sends_the_active_request():
+    from pathlib import Path
+    src = (Path(__file__).resolve().parent.parent / "app/static/js/api_client.js").read_text(encoding="utf-8")
+    assert 'event.key !== "Enter" || !(event.ctrlKey || event.metaKey)' in src
+    assert "sendBtn.click()" in src

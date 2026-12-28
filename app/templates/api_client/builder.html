@@ -121,7 +121,7 @@
           {% endfor %}
         </select>
         <textarea class="ac-url-input" data-ac-url rows="1" placeholder="https://api.example.com/v1/...">{{ current.url }}</textarea>
-        <button type="button" class="btn lime" data-ac-send>{{ icon_send() }} Send</button>
+        <button type="button" class="btn lime" data-ac-send title="Send (Ctrl+Enter)">{{ icon_send() }} Send</button>
         {# Both live in the DOM at once; switching tabs client-side toggles
            which is shown (see applyTabToDom in api_client.js) rather than
            this being baked in once per page load like it used to be. #}
