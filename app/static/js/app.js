@@ -488,6 +488,10 @@ function initReorder(container, { itemSelector, idKey, indexSelector }) {
     const after = items().find((item) => {
       if (item === dragging) return false;
       const box = item.getBoundingClientRect();
+      if (container.classList.contains("is-cards")) {
+        // Card grid: before an item that is on a later row, or on this row and to the right.
+        return event.clientY < box.top || (event.clientY <= box.bottom && event.clientX < box.left + box.width / 2);
+      }
       return event.clientY < box.top + box.height / 2;
     });
 
@@ -1304,7 +1308,7 @@ document.querySelectorAll("[data-pillnav]").forEach((nav) => {
 // Every step starts collapsed. Clicking the toggle (or anywhere in the header
 // besides the drag handle and the step-text input) expands/collapses it.
 document.addEventListener("click", (event) => {
-  const head = event.target.closest(".step-head");
+  const head = event.target.closest(".step-head, .step-glance");
   if (!head) return;
   if (event.target.closest("[data-drag-handle], input")) return;
   const step = head.closest(".step");

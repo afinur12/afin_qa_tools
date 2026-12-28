@@ -272,6 +272,10 @@
       <input type="checkbox" data-select-all-steps> Select all steps
     </label>
     {% endif %}
+    <div class="view-switch" role="group" aria-label="Step layout" data-step-view-switch>
+      <button type="button" data-step-view="list" aria-pressed="true" title="List view">&#9776; List</button>
+      <button type="button" data-step-view="cards" aria-pressed="false" title="Card view">&#9638; Cards</button>
+    </div>
     <button type="button" class="btn secondary sm" data-collapse-all>Collapse All</button>
   </div>
 
@@ -307,6 +311,14 @@
       <span class="step-toggle" data-step-toggle title="Expand/collapse" aria-label="Expand or collapse this step">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
       </span>
+    </div>
+    {#- Card view only (hidden in the list): a glance at the expected result and the first screenshots. step_checks.js keeps it current. #}
+    <div class="step-glance" data-step-glance>
+      <p class="step-glance-exp{{ '' if step.expected_result | trim else ' is-empty' }}" data-glance-exp>{{ (step.expected_result | trim) or 'No expected result yet' }}</p>
+      <div class="step-glance-shots{{ '' if step.screenshots else ' is-empty' }}" data-glance-shots>
+        {%- for shot in step.screenshots[:2] %}<img src="/uploads/{{ shot.file_path }}" alt="" loading="lazy">{% endfor %}
+        {%- if not step.screenshots %}No screenshot yet{% endif -%}
+      </div>
     </div>
     <div class="step-body">
     <div class="grid-2" style="gap:2px 16px;">
@@ -507,6 +519,7 @@
 {% block scripts %}
 <script src="{{ static_url('js/paste_screenshot.js') }}"></script>
 <script src="{{ static_url('js/step_checks.js') }}"></script>
+<script src="{{ static_url('js/step_view.js') }}"></script>
 <script src="{{ static_url('js/vendor/sql-formatter/sql-formatter.min.js') }}"></script>
 <script src="{{ static_url('js/testcases_step_data.js') }}"></script>
 <script src="{{ static_url('js/testcases_copy_steps.js') }}"></script>

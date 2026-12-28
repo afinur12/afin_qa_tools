@@ -2967,3 +2967,34 @@ a.is-busy { pointer-events: none; opacity: .75; }
 .step-check.is-missing { color: var(--warn); background: var(--warn-bg); border: 1px dashed var(--warn); }
 .step-check.is-na { visibility: hidden; }
 :root[data-theme="dark"] .step-check.is-name.is-ok { background: #25244f; color: #a9a7ff; }
+
+/* ── Step layout switch + card view ─────────────────────────────────────────
+   The glance (expected result + first screenshots) exists in the markup for
+   every step but only shows on a collapsed card; a step you open spans the
+   full row and looks like the list editor. */
+.view-switch { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.view-switch button { background: var(--surface); color: var(--ink-2); border: 0; padding: 6px 11px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.view-switch button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+
+.step-glance { display: none; }
+[data-steps].is-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-bottom: 12px; }
+[data-steps].is-cards > .step { margin-bottom: 0; }
+[data-steps].is-cards > .step:not(.is-collapsed) { grid-column: 1 / -1; }
+[data-steps].is-cards > .step.is-collapsed { padding: 14px; cursor: pointer; box-shadow: var(--shadow-card); transition: transform .12s, border-color .12s; }
+[data-steps].is-cards > .step.is-collapsed:hover { transform: translateY(-2px); border-color: var(--indigo); }
+[data-steps].is-cards > .step.is-collapsed > form[data-autosave] { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; height: 100%; align-content: flex-start; }
+[data-steps].is-cards > .step.is-collapsed .step-head { display: contents; }
+[data-steps].is-cards > .step.is-collapsed .step-head > * { order: 1; }
+[data-steps].is-cards > .step.is-collapsed .step-checks { order: 2; margin-left: auto; }
+[data-steps].is-cards > .step.is-collapsed .step-head > input[name="step_text"] { order: 3; flex: 1 0 100%; font-weight: 600; }
+[data-steps].is-cards > .step.is-collapsed .step-glance { order: 4; display: flex; flex-direction: column; gap: 10px; flex: 1 0 100%; }
+[data-steps].is-cards > .step.is-collapsed .step-head > .save-state { order: 5; }
+[data-steps].is-cards > .step.is-collapsed .step-head > .btn.remove { order: 6; margin-left: auto; }
+[data-steps].is-cards > .step.is-collapsed .step-toggle { display: none; }
+[data-steps].is-cards > .step.is-collapsed .step-head > .save-state { margin-top: 2px; }
+
+.step-glance-exp { margin: 0; font-size: 12.5px; color: var(--ink-2); border-left: 3px solid var(--pass); padding-left: 9px; min-height: 2.4em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.step-glance-exp.is-empty { color: var(--warn); border-left-color: var(--warn); font-style: italic; }
+.step-glance-shots { display: flex; gap: 6px; height: 54px; align-items: center; }
+.step-glance-shots img { flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.step-glance-shots.is-empty { justify-content: center; border: 1px dashed var(--warn); border-radius: 9px; background: var(--warn-bg); color: var(--warn); font-size: 12px; }

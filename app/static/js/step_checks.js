@@ -44,10 +44,38 @@
     };
   }
 
+  // Card view's glance: expected-result line + first two screenshots.
+  function refreshGlance(step, f) {
+    var exp = step.querySelector("[data-glance-exp]");
+    if (exp) {
+      var text = (f.expected || "").trim();
+      exp.textContent = text || "No expected result yet";
+      exp.classList.toggle("is-empty", !text);
+    }
+    var shots = step.querySelector("[data-glance-shots]");
+    if (!shots) return;
+    var srcs = [];
+    step.querySelectorAll(".shots .shot:not(.is-uploading):not(.is-failed) img").forEach(function (img) {
+      if (srcs.length < 2) srcs.push(img.getAttribute("src"));
+    });
+    var key = srcs.join("|");
+    if (shots.dataset.key === key) return;
+    shots.dataset.key = key;
+    shots.textContent = "";
+    shots.classList.toggle("is-empty", !srcs.length);
+    if (!srcs.length) { shots.textContent = "No screenshot yet"; return; }
+    srcs.forEach(function (src) {
+      var img = document.createElement("img");
+      img.src = src; img.alt = "";
+      shots.appendChild(img);
+    });
+  }
+
   function refresh(step) {
     var box = step.querySelector("[data-step-checks]");
     if (!box) return;
     var f = read(step);
+    refreshGlance(step, f);
     var states = stepChecks(f);
     box.querySelectorAll("[data-check]").forEach(function (chip) {
       var kind = chip.getAttribute("data-check");
