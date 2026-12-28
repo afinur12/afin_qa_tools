@@ -153,14 +153,14 @@ def update_section1(
     balance_before: str = Form("Rp. -"),
     balance_after: str = Form("Rp. -"),
     usage: str = Form("Rp. -"),
-    remark: str = Form(""),
-    data_test: str = Form(""),
+    remark: str | None = Form(None),
+    data_test: str | None = Form(None),
     status: str = Form(...),
     assignee_id: str = Form(""),
     tester_id: str = Form(""),
     developer_id: str = Form(""),
     label_ids: list[int] = Form([]),
-    msisdn: str = Form(""),
+    msisdn: str | None = Form(None),
     planned_cost: str = Form(""),
     actual_cost: str = Form(""),
     db: Session = Depends(get_db),
@@ -183,13 +183,18 @@ def update_section1(
     testcase.balance_before = balance_before
     testcase.balance_after = balance_after
     testcase.usage = usage
-    testcase.remark = remark
-    testcase.data_test = data_test
+    # Configuration & Data lives on the Testing Steps tab with its own form
+    # (/config); only touch it when this form actually carries it.
+    if remark is not None:
+        testcase.remark = remark
+    if data_test is not None:
+        testcase.data_test = data_test
     testcase.assignee_id = _parse_id(assignee_id)
     testcase.tester_id = _parse_id(tester_id)
     testcase.developer_id = _parse_id(developer_id)
     set_labels(db, LabelAttachType.TESTCASE, testcase.id, label_ids)
-    testcase.msisdn = msisdn or None
+    if msisdn is not None:
+        testcase.msisdn = msisdn or None
     testcase.planned_cost = planned_cost or None
     testcase.actual_cost = actual_cost or None
 
@@ -200,6 +205,27 @@ def update_section1(
         return _render_execute(request, testcase, db, error="Invalid status.", status_code=422)
 
     testcase.status = status_enum
+    db.commit()
+    return RedirectResponse(url=f"/testcases/{testcase_id}/execute", status_code=303)
+
+
+@router.post("/testcases/{testcase_id}/config")
+def update_config(
+    request: Request,
+    testcase_id: int,
+    msisdn: str = Form(""),
+    data_test: str = Form(""),
+    remark: str = Form(""),
+    db: Session = Depends(get_db),
+):
+    """MSISDN configuration, Data Test and Remark (the card on the Testing
+    Steps tab). Separate from section1 so each form saves only its own fields."""
+    testcase = db.get(TestCase, testcase_id)
+    if testcase is None:
+        return templates.TemplateResponse(request, "not_found.html", {}, status_code=404)
+    testcase.msisdn = msisdn or None
+    testcase.data_test = data_test
+    testcase.remark = remark
     db.commit()
     return RedirectResponse(url=f"/testcases/{testcase_id}/execute", status_code=303)
 

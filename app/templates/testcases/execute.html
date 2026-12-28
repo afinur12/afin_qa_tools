@@ -212,7 +212,25 @@
     </div>
 
     <div class="subcard">
-      <div class="subcard-title">Configuration &amp; Data</div>
+      <div class="subcard-title">Labels</div>
+      <div class="field" style="margin-bottom:0;">
+        {{ label_picker(all_labels, current_label_ids) }}
+      </div>
+    </div>
+
+    <div class="form-actions"><button class="btn" type="submit" data-manual-save>Save Description</button></div>
+  </form>
+  </div>
+  </div>
+
+  <div data-tab-panel="testing" class="tabgroup-panel">
+  <div class="card" style="margin-bottom:16px;">
+    <form method="post" action="/testcases/{{ testcase.id }}/config" data-autosave>
+      <div class="card-head">
+        <div class="card-title">Configuration &amp; Data</div>
+        <div class="spacer"></div>
+        <span class="save-state" data-save-state></span>
+      </div>
       <div class="grid-2">
         <div class="field">
           <label>MSISDN Configuration</label>
@@ -226,21 +244,9 @@
           <div class="field"><label>Remark</label><input name="remark" value="{{ testcase.remark or '' }}"></div>
         </div>
       </div>
-    </div>
-
-    <div class="subcard">
-      <div class="subcard-title">Labels</div>
-      <div class="field" style="margin-bottom:0;">
-        {{ label_picker(all_labels, current_label_ids) }}
-      </div>
-    </div>
-
-    <div class="form-actions"><button class="btn" type="submit" data-manual-save>Save Description</button></div>
-  </form>
+      <div class="form-actions"><button class="btn" type="submit" data-manual-save>Save</button></div>
+    </form>
   </div>
-  </div>
-
-  <div data-tab-panel="testing" class="tabgroup-panel">
   <div class="row" style="margin-bottom:16px; align-items:flex-start;">
     <div class="pillbar" data-pillnav style="margin-bottom:0;">
       {% for section in testcase.sections %}
