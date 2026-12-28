@@ -64,3 +64,8 @@ templates.env.filters["local_time"] = local_time
 from app.step_checks import step_checks  # noqa: E402
 
 templates.env.globals["step_checks"] = step_checks
+
+from app.palettes import DEFAULT_ID as PALETTE_DEFAULT_ID, PALETTES  # noqa: E402
+
+templates.env.globals["palettes"] = PALETTES
+templates.env.globals["palette_default_id"] = PALETTE_DEFAULT_ID

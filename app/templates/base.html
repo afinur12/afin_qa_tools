@@ -24,6 +24,8 @@
       const saved = localStorage.getItem('qa-toolbox:theme');
       const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
       if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+      const palette = localStorage.getItem('qa-toolbox:palette');
+      if (palette) document.documentElement.setAttribute('data-palette', palette);
     } catch (e) {}
   </script>
 </head>
@@ -98,6 +100,23 @@
       <span data-theme-label>Dark theme</span>
     </button>
 
+    <div class="palette-picker" data-palette-picker>
+      <button class="sidebar-toggle" type="button" data-palette-toggle aria-haspopup="true" aria-expanded="false"
+              title="Dark theme colours" aria-label="Choose dark theme colours">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.4-4-8.6-9-8.6z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7" r="1" fill="currentColor"/><circle cx="14.5" cy="7" r="1" fill="currentColor"/></svg>
+        <span>Palette</span>
+      </button>
+      <div class="palette-pop" data-palette-pop role="menu" aria-label="Dark theme palettes" hidden>
+        <div class="palette-pop-title">Dark theme palette</div>
+        {% for p in palettes %}
+        <button type="button" class="palette-opt" role="menuitemradio" aria-checked="false" data-palette="{{ p.id }}">
+          <span class="palette-dots" aria-hidden="true"><i style="background:{{ p.bg }}"></i><i style="background:{{ p.surface }}"></i><i style="background:{{ p.acc }}"></i></span>
+          <span class="palette-name">{{ p.name }}<small>{{ p.desc }}</small></span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
     <button class="sidebar-toggle" type="button" data-sidebar-toggle
             title="Collapse sidebar" aria-label="Collapse sidebar">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -133,6 +152,7 @@
 <script src="{{ static_url('js/vendor/highlightjs/highlight.bundle.js') }}"></script>
 <script src="{{ static_url('js/progress.js') }}"></script>
 <script src="{{ static_url('js/app.js') }}"></script>
+<script src="{{ static_url('js/palette.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -754,6 +754,8 @@ document.addEventListener("click", (event) => {
   });
 
   sync();
+  // palette.js switches to dark when a palette is picked while in light mode.
+  document.addEventListener("qa:themechange", sync);
 })();
 
 // ── Note Section: guess the snippet's language from what got pasted ─────────
