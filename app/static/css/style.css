@@ -3094,7 +3094,8 @@ a.is-busy { pointer-events: none; opacity: .75; }
 /* ── end dark palettes ── */
 
 /* ── Palette picker (sidebar) ───────────────────────────────────────────── */
-.palette-picker { display: block; }
+.palette-picker { display: block; align-self: stretch; margin-top: 2px; }
+.palette-picker > .sidebar-toggle { width: 100%; margin-top: 0; }
 .palette-pop {
   position: fixed; z-index: 90; width: 270px; max-height: min(80vh, 640px); overflow-y: auto;
   padding: 8px; border-radius: 14px; border: 1px solid var(--line-strong);
