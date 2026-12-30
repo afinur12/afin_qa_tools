@@ -62,4 +62,8 @@ def delete_screenshot(request: Request, screenshot_id: int, db: Session = Depend
         disk_path.unlink()
     db.delete(screenshot)
     db.commit()
+    # The execute page removes the thumbnail in place (paste_screenshot.js), so
+    # the open steps, scroll position and unsaved edits stay as they are.
+    if "application/json" in request.headers.get("accept", ""):
+        return JSONResponse({"deleted": screenshot_id})
     return RedirectResponse(url=f"/testcases/{testcase_id}/execute", status_code=303)

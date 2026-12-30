@@ -113,6 +113,30 @@ async function uploadTile(tile, file, uploadUrl, stepNumber) {
   }
 }
 
+// Removing a screenshot used to post the form and reload the page, which
+// collapsed every open step. Now the delete is a background request and, once
+// the server confirms, only that thumbnail leaves the page.
+document.addEventListener("submit", async (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement)) return;
+  if (!/\/screenshots\/\d+\/delete$/.test(form.getAttribute("action") || "")) return;
+  event.preventDefault();
+  const button = form.querySelector("button");
+  if (button && button.disabled) return;
+  if (button) button.disabled = true;
+  try {
+    const response = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error(String(response.status));
+    const tile = form.closest(".shot");
+    const shots = tile?.parentElement;
+    tile?.remove();
+    if (shots && shots.classList.contains("shots") && !shots.querySelector(".shot")) shots.remove();
+  } catch {
+    if (button) button.disabled = false;
+    window.alert("Couldn't remove the screenshot. Try again.");
+  }
+});
+
 document.querySelectorAll(".dropzone[data-step-id]").forEach((zone) => {
   zone.addEventListener("click", () => zone.focus());
 

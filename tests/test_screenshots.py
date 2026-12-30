@@ -64,6 +64,24 @@ def test_upload_and_delete_screenshot(client):
     assert not disk_path.exists()
 
 
+def test_delete_screenshot_answers_json_when_asked(client):
+    """The execute page deletes in the background so open steps stay open."""
+    testcase_id = _create_testcase(client, "EX-502")
+    client.post(f"/testcases/{testcase_id}/steps", data={"section": "MAIN", "step_text": "s", "expected_result": "e", "actual_result": "a"})
+    page = client.get(f"/testcases/{testcase_id}/execute")
+    step_id = re.search(r"/steps/(\d+)/edit", page.text).group(1)
+    client.post(f"/testcases/{testcase_id}/steps/{step_id}/screenshot",
+                files={"file": ("paste.png", PNG_BYTES, "image/png")}, follow_redirects=False)
+    page2 = client.get(f"/testcases/{testcase_id}/execute")
+    screenshot_id = re.search(r"/screenshots/(\d+)/delete", page2.text).group(1)
+    disk_path = _uploaded_path(page2.text)
+    resp = client.post(f"/screenshots/{screenshot_id}/delete", headers={"accept": "application/json"})
+    assert resp.status_code == 200 and resp.json() == {"deleted": int(screenshot_id)}
+    assert not disk_path.exists()
+    js = (Path(__file__).resolve().parent.parent / "app/static/js/paste_screenshot.js").read_text(encoding="utf-8")
+    assert "/screenshots/" in js and 'Accept: "application/json"' in js
+
+
 def test_deleting_step_removes_screenshot_file(client):
     testcase_id = _create_testcase(client, "EX-501")
     client.post(f"/testcases/{testcase_id}/steps", data={"section": "MAIN", "step_text": "s", "expected_result": "e", "actual_result": "a"})
