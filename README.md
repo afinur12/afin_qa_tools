@@ -93,3 +93,12 @@ syntax-highlighted client-side using a locally vendored copy of
 highlight.js — no CDN, nothing fetched at runtime. See
 `app/static/js/vendor/highlightjs/README.md` if you need to add a language
 or update the version.
+
+## Portable build (no install, no pip)
+
+`python scripts/build_portable.py` writes `dist/QA-Toolbox-portable.zip`: embedded
+Python plus every dependency, ready to copy to another laptop and start with
+`Start QA Toolbox.bat`. For a normal feature, `dist/QA-Toolbox-update.zip`
+(code only, ~1 MB) is unzipped over an existing copy and leaves the database
+and screenshots alone. Rebuild the full package only when `requirements.txt`
+changes.
